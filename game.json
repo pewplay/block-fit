@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Block Fit",
+  "description": "Drag wooden blocks onto a 10×10 board and clear full rows and columns. A calm, clever block puzzle, free to play in your browser.",
+  "about": "Block Fit is a relaxing puzzle about finding room. You get three wooden pieces at a time, in shapes from a single square to long bars, big squares and corners, and you drag each one onto the ten-by-ten board wherever it fits. There is no gravity and no clock in the classic mode: you can take as long as you like to think.\n\nWhenever a row or a column is completely filled, it is cleared and the space opens up again. Clearing several lines with one piece scores much more than clearing them one at a time, and clearing lines with several pieces in a row builds a combo. When all three pieces are placed, three new ones arrive.\n\nThe game ends when none of the remaining pieces can fit anywhere on the board, so plan ahead and keep space for the awkward large shapes. Try the three-minute mode for a faster, score-chasing challenge.",
+  "howToPlay": "Drag a piece from the tray onto the board and release it where it fits. A shadow shows where it will land and which lines it will clear. Fill a row or column completely to clear it. The game ends when no piece in the tray fits.",
+  "controls": [
+    {
+      "input": "Drag",
+      "action": "Move a piece onto the board"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Always keep space for the 3×3 square and the long five-block bar.",
+    "Fill edges and corners first so the center stays open.",
+    "Clearing a row and a column together scores a big bonus.",
+    "Faded pieces in the tray do not fit anywhere right now."
+  ],
+  "faq": [
+    {
+      "question": "Is Block Fit free to play?",
+      "answer": "Yes. Block Fit is free and runs in your browser, with no download or account."
+    },
+    {
+      "question": "Can I rotate the pieces?",
+      "answer": "No. Pieces are placed as they come, which is what makes planning important."
+    },
+    {
+      "question": "How do I score points?",
+      "answer": "Each square placed is worth one point. Clearing lines gives a bonus that grows with the number of lines cleared at once and with combos."
+    }
+  ],
+  "category": "Puzzle",
+  "tags": [
+    "block puzzle",
+    "10x10",
+    "wood blocks",
+    "puzzle",
+    "relaxing"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}

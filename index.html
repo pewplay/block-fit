@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Block Fit</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #2a1d14; --accent: #ffb347; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Block Fit game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Drag a piece from the tray onto the board and release it where it fits. A shadow shows where it will land and which lines it will clear. Fill a row or column completely to clear it. The game ends when no piece in the tray fits.", "controls": [{"input": "Drag", "action": "Move a piece onto the board"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Always keep space for the 3×3 square and the long five-block bar.", "Fill edges and corners first so the center stays open.", "Clearing a row and a column together scores a big bonus.", "Faded pieces in the tray do not fit anywhere right now."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
