@@ -1,6 +1,6 @@
 # Block Fit
 
-▶ **[Play Block Fit on PewPlay](https://www.pewplay.com/./)** — free, in your browser, no download.
+▶ **[Play Block Fit on PewPlay](https://www.pewplay.com/block-fit/)** — free, in your browser, no download.
 
 Drag blocks onto a 10×10 board and clear full rows and columns. A calm, clever block puzzle with a three-minute mode, free in your browser.
 
