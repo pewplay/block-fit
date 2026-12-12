@@ -95,20 +95,40 @@
   }
 
   // ── GEOMETRIA ───────────────────────────────────
+  // Margini dal bordo (px CSS, come snake/blast-maze): tavola (con la cornice) e vassoio a EDGE dai bordi,
+  // riga in alto (punti) a HEAD_X dai lati e HEAD_Y dall'alto, lontana dagli angoli arrotondati del telefono;
+  // in più la zona sicura (notch, angoli, barra dei gesti) letta da un div nascosto con env(safe-area-inset-*).
+  const EDGE = 16, HEAD_X = 24, HEAD_Y = 16, FRAME = 8, TOP = HEAD_Y + 44 + 10;   // 44: pulsanti pausa/audio
+  let SAFE = { t: 0, r: 0, b: 0, l: 0 }, safeEl = null, safeKey = '';
+  function readSafe() {
+    const key = PP.W + 'x' + PP.H;
+    if (key === safeKey) return;
+    safeKey = key;
+    if (!safeEl) {
+      safeEl = document.createElement('div');
+      safeEl.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+      document.body.appendChild(safeEl);
+    }
+    const cs = getComputedStyle(safeEl);
+    SAFE = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+  }
   function layout() {
+    readSafe();
     const W = PP.W, H = PP.H, side = W / H > 1.2;
+    // spazio utile per tavola (cornice compresa) e vassoio
+    const L = SAFE.l + EDGE, R = W - SAFE.r - EDGE, T = SAFE.t + TOP, B = H - SAFE.b - EDGE;
     let size, bx, by, tr;
     if (side) {
-      const top = 64;
-      size = Math.min(H - top - 16, W * 0.58, 600);
-      const tw = Math.min(220, Math.max(120, W - size - 80));
-      bx = Math.round((W - size - 24 - tw) / 2); by = top + (H - top - 16 - size) / 2;
-      tr = { x: bx + size + 24, y: by, w: tw, h: size, vertical: true };
+      size = Math.min(B - T - FRAME * 2, (R - L) * 0.58, 600);
+      size = Math.min(size, R - L - FRAME * 2 - 16 - 120);
+      const tw = Math.min(220, Math.max(120, R - L - FRAME * 2 - size - 16 - 40));
+      bx = Math.round(L + FRAME + (R - L - FRAME * 2 - size - 16 - tw) / 2); by = T + FRAME + (B - T - FRAME * 2 - size) / 2;
+      tr = { x: bx + size + FRAME + 16, y: by, w: tw, h: size, vertical: true };
     } else {
-      const top = 64;
-      size = Math.min(W - 24, H - top - 170, 600);
-      bx = (W - size) / 2; by = top + Math.max(0, (H - top - size - 160) / 2);
-      tr = { x: 12, y: by + size + 14, w: W - 24, h: Math.min(150, H - by - size - 26), vertical: false };
+      size = Math.min(R - L - FRAME * 2, B - T - FRAME - 14 - 140, 600);
+      const th = Math.min(150, B - T - FRAME - size - 14);
+      bx = L + FRAME + (R - L - FRAME * 2 - size) / 2; by = T + FRAME + Math.max(0, (B - T - FRAME - size - 14 - th) / 2);
+      tr = { x: L, y: by + size + 14, w: R - L, h: th, vertical: false };
     }
     geo = { W, H, size, bx, by, c: size / N, tray: tr };
   }
@@ -144,7 +164,7 @@
     layout();
     ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H);
     const { bx, by, size, c } = geo;
-    ctx.fillStyle = COL.board; ctx.beginPath(); ctx.roundRect(bx - 8, by - 8, size + 16, size + 16, 14); ctx.fill();
+    ctx.fillStyle = COL.board; ctx.beginPath(); ctx.roundRect(bx - FRAME, by - FRAME, size + FRAME * 2, size + FRAME * 2, 14); ctx.fill();
     ctx.strokeStyle = COL.edge; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = COL.cell;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { ctx.beginPath(); ctx.roundRect(bx + x * c + 2, by + y * c + 2, c - 4, c - 4, c * 0.14); ctx.fill(); }
@@ -184,7 +204,7 @@
       if (drag && drag.i === i && drag.moved) return;
       if (kb && kb.i === i) {
         ctx.strokeStyle = COL.big; ctx.lineWidth = 2;
-        const r = ts * 3.1; ctx.beginPath(); ctx.roundRect(p.x - r, p.y - r, r * 2, r * 2, 12); ctx.stroke();
+        const t = geo.tray, r = Math.min(ts * 3.1, (t.vertical ? t.w / 2 : t.h / 2) - 4, (t.vertical ? t.h : t.w) / 6 - 4); ctx.beginPath(); ctx.roundRect(p.x - r, p.y - r, r * 2, r * 2, 12); ctx.stroke();
       }
       const e = PP.easeOut(clamp(k, 0, 1));
       ctx.save(); ctx.translate(p.x, p.y); ctx.scale(e, e);
@@ -192,9 +212,10 @@
     });
     if (drag && drag.moved) drawPiece(ctx, tray[drag.i], drag.x, drag.y, c * 0.98, 0.95);
     PP.drawFx();
-    PP.text(num(score), 16, 26, 24, COL.text, 'left', 800);
+    const hx = SAFE.l + HEAD_X, hy = SAFE.t + HEAD_Y;   // lontano dagli angoli arrotondati
+    PP.text(num(score), hx, hy + 12, 24, COL.text, 'left', 800);
     const best = num(Math.max(store.get(`best-${mode}`, 0), score));
-    PP.text(mode === 1 ? `${fmt(Math.max(0, 180 - timer))} left · best ${best}` : `Best ${best}${combo > 1 ? ` · combo ×${combo}` : ''}`, 16, 48, 12.5, COL.muted, 'left', 600);
+    PP.text(mode === 1 ? `${fmt(Math.max(0, 180 - timer))} left · best ${best}` : `Best ${best}${combo > 1 ? ` · combo ×${combo}` : ''}`, hx, hy + 34, 12.5, COL.muted, 'left', 600);
   }
   const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
