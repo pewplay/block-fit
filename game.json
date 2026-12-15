@@ -1,13 +1,25 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Block Fit",
-  "description": "Drag wooden blocks onto a 10×10 board and clear full rows and columns. A calm, clever block puzzle, free to play in your browser.",
-  "about": "Block Fit is a relaxing puzzle about finding room. You get three wooden pieces at a time, in shapes from a single square to long bars, big squares and corners, and you drag each one onto the ten-by-ten board wherever it fits. There is no gravity and no clock in the classic mode: you can take as long as you like to think.\n\nWhenever a row or a column is completely filled, it is cleared and the space opens up again. Clearing several lines with one piece scores much more than clearing them one at a time, and clearing lines with several pieces in a row builds a combo. When all three pieces are placed, three new ones arrive.\n\nThe game ends when none of the remaining pieces can fit anywhere on the board, so plan ahead and keep space for the awkward large shapes. Try the three-minute mode for a faster, score-chasing challenge.",
-  "howToPlay": "Drag a piece from the tray onto the board and release it where it fits. A shadow shows where it will land and which lines it will clear. Fill a row or column completely to clear it. The game ends when no piece in the tray fits.",
+  "description": "Drag blocks onto a 10×10 board and clear full rows and columns. A calm, clever block puzzle with a three-minute mode, free in your browser.",
+  "about": "Block Fit is a relaxing puzzle about finding room. You get three pieces at a time, in shapes from a single square to long bars, big squares and corners, and you drag each one onto the ten-by-ten board wherever it fits. There is no gravity and, in Classic mode, no clock: take as long as you like to think.\n\nWhenever a row or a column is completely filled, it is cleared and the space opens up again. While you drag, a shadow shows where the piece will land and highlights every line it is about to clear. Clearing several lines with one piece scores much more than clearing them one at a time, and clearing lines with several pieces in a row builds a combo. When all three pieces are placed, three new ones arrive.\n\nThe game ends when none of the remaining pieces can fit anywhere, so plan ahead and keep space for the awkward large shapes. Choose Three minutes on the start screen for a faster, score-chasing challenge. You can play with the mouse, with your finger or entirely with the keyboard, and the board follows the light or dark theme of the site.",
+  "howToPlay": "Choose Classic or Three minutes. Drag a piece from the tray onto the board and release it where it fits; a shadow shows where it will land and which lines it will clear. Fill a row or column completely to clear it. The game ends when no piece in the tray fits.",
   "controls": [
     {
-      "input": "Drag",
+      "input": "Drag (mouse or finger)",
       "action": "Move a piece onto the board"
+    },
+    {
+      "input": "1 / 2 / 3 · Q / E",
+      "action": "Pick a piece with the keyboard"
+    },
+    {
+      "input": "Arrows / W A S D",
+      "action": "Move the picked piece"
+    },
+    {
+      "input": "Space / Enter",
+      "action": "Place the piece"
     },
     {
       "input": "Esc / P",
@@ -30,6 +42,10 @@
       "answer": "No. Pieces are placed as they come, which is what makes planning important."
     },
     {
+      "question": "Can I play without a mouse?",
+      "answer": "Yes. Press 1, 2 or 3 to pick a piece, move it with the arrow keys and press Space to place it. On phones and tablets just drag the pieces with your finger."
+    },
+    {
       "question": "How do I score points?",
       "answer": "Each square placed is worth one point. Clearing lines gives a bonus that grows with the number of lines cleared at once and with combos."
     }
@@ -38,18 +54,18 @@
   "tags": [
     "block puzzle",
     "10x10",
-    "wood blocks",
+    "blocks",
     "puzzle",
     "relaxing"
   ],
   "author": "PewPlay",
   "playMode": "SinglePlayer",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false
