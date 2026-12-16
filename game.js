@@ -3,6 +3,10 @@
 //  Griglia 10×10: trascina i tre pezzi, completa righe e colonne per
 //  liberarle. Finisce quando nessun pezzo trova posto.
 //  Si gioca con mouse, dito o tastiera (1–3, frecce, Spazio).
+//  Zero-bar HUD: mode panel top-left, big scoreboard top-centre, red
+//  fullscreen + pause/sound top-right (also in the menu). Calm sand +
+//  terracotta/sage identity, deep moss in the dark theme. Drag only:
+//  no touch buttons. No online, so no ping.
 // ================================================================
 (function () {
   'use strict';
@@ -24,12 +28,12 @@
     P([[0, 0], [1, 0], [0, 1]], 2), P([[0, 0], [1, 0], [1, 1]], 2), P([[0, 0], [0, 1], [1, 1]], 2), P([[1, 0], [0, 1], [1, 1]], 2),
     P([[0, 0], [1, 0], [2, 0], [0, 1], [0, 2]], 1), P([[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]], 1), P([[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]], 1), P([[2, 0], [2, 1], [0, 2], [1, 2], [2, 2]], 1),
   ];
-  const TINTS = ['#f08a2e', '#f2b632', '#22a95b', '#2f6fe4', '#8b5cf6', '#e5484d', '#16b3c9'];
+  const TINTS = ['#f08a2e', '#f2b632', '#22a95b', '#2f6fe4', '#e05299', '#e5484d', '#16b3c9'];
 
   // colori che cambiano con il tema del sito (chiaro / scuro)
   const THEMES = {
-    dark: { bg: '#0a0a0f', board: '#14141d', edge: '#2c2c3b', cell: '#1e1e2a', glow: 'rgba(139,108,255,.22)', text: '#f2f2f7', muted: '#a1a1b3', tray: '#14141d', trayEdge: '#252532', flash: '#ffffff', big: '#f2b632', bad: '#e5484d' },
-    light: { bg: '#f7f7fa', board: '#ffffff', edge: '#d6d5df', cell: '#efeef4', glow: 'rgba(106,74,240,.16)', text: '#161622', muted: '#5f5f73', tray: '#ffffff', trayEdge: '#e2e1e8', flash: '#d9d2fb', big: '#6a4af0', bad: '#c8323a' },
+    dark: { bg: '#18261d', bg2: '#1e3226', board: '#213528', edge: '#3a5a44', cell: '#2a4433', glow: 'rgba(240,180,90,.22)', text: '#f2f5ec', muted: '#b3c2ae', tray: '#213528', trayEdge: '#3a5a44', flash: '#ffe9b0', big: '#f0b45a', bad: '#ff7a6e' },
+    light: { bg: '#f4ecdc', bg2: '#f1e3c8', board: '#fffaf0', edge: '#d9c8a9', cell: '#f0e4cc', glow: 'rgba(198,93,33,.18)', text: '#2e2a20', muted: '#7c7260', tray: '#e6ecd9', trayEdge: '#c4d0ae', flash: '#fff0c2', big: '#c65d21', bad: '#c0392b' },
   };
   let COL = THEMES.dark;
   function applyTheme() {
@@ -98,7 +102,9 @@
   // Margini dal bordo (px CSS, come snake/blast-maze): tavola (con la cornice) e vassoio a EDGE dai bordi,
   // riga in alto (punti) a HEAD_X dai lati e HEAD_Y dall'alto, lontana dagli angoli arrotondati del telefono;
   // in più la zona sicura (notch, angoli, barra dei gesti) letta da un div nascosto con env(safe-area-inset-*).
-  const EDGE = 16, HEAD_X = 24, HEAD_Y = 16, FRAME = 8, TOP = HEAD_Y + 44 + 10;   // 44: pulsanti pausa/audio
+  const EDGE = 16, FRAME = 8;
+  // spazio in alto per modo/scoreboard/pulsanti (in verticale lo scoreboard è in seconda riga)
+  const topReserve = () => (PP.W <= 640 ? 150 : 94);
   let SAFE = { t: 0, r: 0, b: 0, l: 0 }, safeEl = null, safeKey = '';
   function readSafe() {
     const key = PP.W + 'x' + PP.H;
@@ -116,7 +122,7 @@
     readSafe();
     const W = PP.W, H = PP.H, side = W / H > 1.2;
     // spazio utile per tavola (cornice compresa) e vassoio
-    const L = SAFE.l + EDGE, R = W - SAFE.r - EDGE, T = SAFE.t + TOP, B = H - SAFE.b - EDGE;
+    const L = SAFE.l + EDGE, R = W - SAFE.r - EDGE, T = SAFE.t + topReserve(), B = H - SAFE.b - EDGE;
     let size, bx, by, tr;
     if (side) {
       size = Math.min(B - T - FRAME * 2, (R - L) * 0.58, 600);
@@ -136,7 +142,7 @@
     const t = geo.tray;
     return t.vertical ? { x: t.x + t.w / 2, y: t.y + t.h * (i + 0.5) / 3 } : { x: t.x + t.w * (i + 0.5) / 3, y: t.y + t.h / 2 };
   }
-  const traySize = () => Math.min(geo.c * 0.82, (geo.tray.vertical ? geo.tray.h / 3 : geo.tray.w / 3) / 5.6, (geo.tray.vertical ? geo.tray.w : geo.tray.h) / 5.6);
+  const traySize = () => Math.min(geo.c * 0.92, (geo.tray.vertical ? geo.tray.h / 3 : geo.tray.w / 3) / 5.3, (geo.tray.vertical ? geo.tray.w : geo.tray.h) / 5.3);
 
   function tile(ctx, x, y, s, col, a) {
     ctx.globalAlpha = a === undefined ? 1 : a;
@@ -160,17 +166,34 @@
     return true;
   }
 
+  // sfondo: gradiente sabbia + tessere fantasma ai lati (deterministiche)
+  const DECO = [[0.07,0.24,36,'#7d9b5e'],[0.11,0.58,26,'#e9a13b'],[0.06,0.82,30,'#c65d21'],[0.17,0.4,18,'#16b3c9'],
+    [0.93,0.28,32,'#e05299'],[0.89,0.62,24,'#7d9b5e'],[0.95,0.84,28,'#f2b632'],[0.83,0.44,16,'#c65d21'],
+    [0.25,0.12,16,'#7d9b5e'],[0.75,0.1,18,'#e9a13b']];
+  function drawBg(ctx, W, H) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, COL.bg); g.addColorStop(1, COL.bg2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const [fx, fy, s, col] of DECO) {
+      ctx.globalAlpha = 0.12; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.roundRect(fx * W - s / 2, fy * H - s / 2, s, s, s * 0.2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
   function draw(ctx, W, H) {
     layout();
-    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H);
+    drawBg(ctx, W, H);
+    syncHud();
     const { bx, by, size, c } = geo;
     ctx.fillStyle = COL.board; ctx.beginPath(); ctx.roundRect(bx - FRAME, by - FRAME, size + FRAME * 2, size + FRAME * 2, 14); ctx.fill();
     ctx.strokeStyle = COL.edge; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = COL.cell;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { ctx.beginPath(); ctx.roundRect(bx + x * c + 2, by + y * c + 2, c - 4, c - 4, c * 0.14); ctx.fill(); }
     const t = geo.tray;
-    ctx.fillStyle = COL.tray; ctx.beginPath(); ctx.roundRect(t.x, t.y, t.w, t.h, 14); ctx.fill();
-    ctx.strokeStyle = COL.trayEdge; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = COL.tray; ctx.beginPath(); ctx.roundRect(t.x, t.y, t.w, t.h, 12); ctx.fill();
+    ctx.strokeStyle = COL.trayEdge; ctx.lineWidth = 1.5; ctx.stroke();
+    PP.text('DRAG A PIECE', t.x + t.w / 2, t.vertical ? t.y + 16 : t.y + t.h - 15, 11, COL.muted, 'center', 800);
+    if (t.vertical && t.h > 420) PP.text('Fill a row or a column to clear it', t.x + t.w / 2, t.y + t.h - 18, 11.5, COL.muted, 'center', 600);
     if (!grid) return;
     if (drag && drag.moved) {
       const pc = tray[drag.i], { w, h } = dims(pc);
@@ -212,10 +235,6 @@
     });
     if (drag && drag.moved) drawPiece(ctx, tray[drag.i], drag.x, drag.y, c * 0.98, 0.95);
     PP.drawFx();
-    const hx = SAFE.l + HEAD_X, hy = SAFE.t + HEAD_Y;   // lontano dagli angoli arrotondati
-    PP.text(num(score), hx, hy + 12, 24, COL.text, 'left', 800);
-    const best = num(Math.max(store.get(`best-${mode}`, 0), score));
-    PP.text(mode === 1 ? `${fmt(Math.max(0, 180 - timer))} left · best ${best}` : `Best ${best}${combo > 1 ? ` · combo ×${combo}` : ''}`, hx, hy + 34, 12.5, COL.muted, 'left', 600);
   }
   const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -289,6 +308,59 @@
     popT = 5;
     if (n === 3) { layout(); const i = tray.findIndex(Boolean); const q = slot(i); drag = { i, x: geo.bx + geo.c * 4, y: geo.by + geo.c * 3, lift: 0, sx: q.x, sy: q.y, moved: true }; }
   }
+
+  // ── HUD DOM: modalità alto-sinistra, scoreboard grande alto-centro ──
+  const $id = id => document.getElementById(id);
+  const hudMode = $id('hud-mode'), hudModeName = $id('hud-mode-name'), hudModeSub = $id('hud-mode-sub');
+  const scoreEl = $id('scoreboard');
+  const sbNames = [$id('sb-name-1'), $id('sb-name-2'), $id('sb-name-3')];
+  const sbVals = [$id('sb-val-1'), $id('sb-val-2'), $id('sb-val-3')];
+  let hudCache = '';
+  function syncHud() {
+    const inGame = PP.state !== 'menu' && !!grid;
+    hudMode.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
+    if (!inGame) { hudCache = ''; return; }
+    const best = Math.max(store.get(`best-${mode}`, 0), score);
+    const cells = mode === 1
+      ? [['Score', num(score)], ['Best', num(best)], ['Time left', fmt(Math.max(0, 180 - timer))]]
+      : [['Score', num(score)], ['Best', num(best)], [combo > 1 ? 'Combo' : 'Pieces', combo > 1 ? '×' + combo : placed]];
+    const sub = mode === 1 ? 'Beat the clock' : 'No clock · fill rows & columns';
+    const key = mode + '|' + cells.flat().join('|');
+    if (key === hudCache) return;
+    hudCache = key;
+    hudModeName.textContent = MODES[mode];
+    hudModeSub.textContent = sub;
+    cells.forEach(([k, v], i) => { sbNames[i].textContent = k; sbVals[i].textContent = v; });
+  }
+
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  const btnFs = $id('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('pointerdown', e => e.stopPropagation());
+  btnFs.addEventListener('click', e => {
+    e.stopPropagation(); btnFs.blur();
+    try {
+      let pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        const el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(() => btnFs.classList.add('hidden'));
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
 
   // ── SCHERMATA INIZIALE ───────────────────────────
   const recordEl = document.getElementById('record');

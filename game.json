@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Block Fit",
   "description": "Drag blocks onto a 10×10 board and clear full rows and columns. A calm, clever block puzzle with a three-minute mode, free in your browser.",
-  "about": "Block Fit is a relaxing puzzle about finding room. You get three pieces at a time, in shapes from a single square to long bars, big squares and corners, and you drag each one onto the ten-by-ten board wherever it fits. There is no gravity and, in Classic mode, no clock: take as long as you like to think.\n\nWhenever a row or a column is completely filled, it is cleared and the space opens up again. While you drag, a shadow shows where the piece will land and highlights every line it is about to clear. Clearing several lines with one piece scores much more than clearing them one at a time, and clearing lines with several pieces in a row builds a combo. When all three pieces are placed, three new ones arrive.\n\nThe game ends when none of the remaining pieces can fit anywhere, so plan ahead and keep space for the awkward large shapes. Choose Three minutes on the start screen for a faster, score-chasing challenge. You can play with the mouse, with your finger or entirely with the keyboard, and the board follows the light or dark theme of the site.",
+  "about": "Block Fit is a relaxing puzzle about finding room, in calm sand, terracotta and sage (deep moss in the dark theme), with the mode top-left, a big scoreboard top-centre and a red fullscreen button top-right. You get three pieces at a time, in shapes from a single square to long bars, big squares and corners, and you drag each one onto the ten-by-ten board wherever it fits. There is no gravity and, in Classic mode, no clock: take as long as you like to think.\n\nWhenever a row or a column is completely filled, it is cleared and the space opens up again. While you drag, a shadow shows where the piece will land and highlights every line it is about to clear. Clearing several lines with one piece scores much more than clearing them one at a time, and clearing lines with several pieces in a row builds a combo. When all three pieces are placed, three new ones arrive.\n\nThe game ends when none of the remaining pieces can fit anywhere, so plan ahead and keep space for the awkward large shapes. Choose Three minutes on the start screen for a faster, score-chasing challenge. You can play with the mouse, with your finger or entirely with the keyboard — dragging is the whole control scheme, so there are no on-screen buttons — and the board follows the light or dark theme of the site.",
   "howToPlay": "Choose Classic or Three minutes. Drag a piece from the tray onto the board and release it where it fits; a shadow shows where it will land and which lines it will clear. Fill a row or column completely to clear it. The game ends when no piece in the tray fits.",
   "controls": [
     {
@@ -23,7 +23,7 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc first exits fullscreen)"
     }
   ],
   "tips": [
@@ -43,7 +43,7 @@
     },
     {
       "question": "Can I play without a mouse?",
-      "answer": "Yes. Press 1, 2 or 3 to pick a piece, move it with the arrow keys and press Space to place it. On phones and tablets just drag the pieces with your finger."
+      "answer": "Yes. Press 1, 2 or 3 to pick a piece, move it with the arrow keys and press Space to place it. On phones and tablets just drag the pieces with your finger; the red button top-right is fullscreen."
     },
     {
       "question": "How do I score points?",
